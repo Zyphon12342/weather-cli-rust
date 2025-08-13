@@ -45,3 +45,52 @@ Result<WeatherResponse, reqwest::Error> {
 }
 
 
+// Function to display weather information 
+fn display_weather_info(response: &WeatherResponse) {
+    // Extract the json coded information
+    let description: &String = &response.weather[0].description; 
+    let temperature: f64 = response.main.temp;
+    let humidity: f64 = response.main.humidity;
+    let pressure: f64 = response.main.pressure;
+    let wind_speed: f64 = response.wind.speed;
+    let weather_text = format!(
+        "Weather in {}: {} 
+        Temperature: {:.1}°C 
+        Humidity: {:.1}% 
+        Pressure: {:.1} hPa 
+        Wind Speed: {:.1} m/s",
+        response.name, description, get_temp_emoji(temperature), humidity, pressure, wind_speed,
+    ); 
+    
+    // Coloring the weather text based on weather conditions
+    let weather_text_colored: ColoredString = match description.as_str() {
+        "clear sky" => weather_text.bright_yellow(),
+        "few clouds" | "scattered clouds" | "broken clouds" =>
+            weather_text.bright_blue(),
+        "overcast clouds" | "mist" | "haze" | "smoke" | "sand" |
+        "dust" | "fog" | "squalls" => weather_text.dimmed(),
+        "shower rain" | "rain" | "thunderstorm" | "snow" =>
+            weather_text.bright_cyan(),
+        _ => weather_text.normal(),
+    };
+
+    // Function to get emoji based on temperature
+    fn get_temp_emoji(temperature: f64) -> &'static str {
+        if temperature < 0.0 {
+            "❄️"
+        } else if temperature >= 0.0 && temperature < 10.0 {
+            "☁️"
+        } else if temperature >= 10.0 && temperature < 20.0 {
+            "🌤️"
+        } else if temperature >= 20.0 && temperature < 30.0 {
+            "⛅"
+        } else {
+            "🔥"
+        }
+    }
+
+}
+
+fn main () {
+    
+}
