@@ -1,5 +1,7 @@
 use std::{io, string}; 
 use reqwest::Response;
+use dotenvy::dotenv;
+use std::env;
 use serde::{Deserialize}; 
 use colored::*;
 
@@ -59,7 +61,7 @@ fn display_weather_info(response: &WeatherResponse) {
         Humidity: {:.1}% 
         Pressure: {:.1} hPa 
         Wind Speed: {:.1} m/s",
-        response.name, description, get_temp_emoji(temperature), humidity, pressure, wind_speed,
+        response.name, description, (temperature), humidity, pressure, wind_speed,
     ); 
     
     // Coloring the weather text based on weather conditions
@@ -73,7 +75,7 @@ fn display_weather_info(response: &WeatherResponse) {
             weather_text.bright_cyan(),
         _ => weather_text.normal(),
     };
-
+    println!("{}", weather_text_colored);
     // Function to get emoji based on temperature
     fn get_temp_emoji(temperature: f64) -> &'static str {
         if temperature < 0.0 {
@@ -92,5 +94,49 @@ fn display_weather_info(response: &WeatherResponse) {
 }
 
 fn main () {
-    
+    // load api key 
+    dotenv().ok();
+    let api_key = match env::var("API_KEY") {
+        Ok(key) => key,
+        Err(_) => {
+            eprintln!("Error: API_KEY is not set in environment variables.");
+            std::process::exit(1);
+        }
+    };
+    println!("{}", api_key); 
+    println!("{}", "Welcome to Weather Station!".bright_yellow());
+    loop {
+        // Reading City
+        println!("{}", "Please enter the name of the city:".bright_green());
+        let mut city = String::new();
+        io::stdin().read_line(&mut city).expect("Failed to read input!");
+        let city: &str = city.trim();
+
+        println!("{}", "Please enter the country code (e.g., US for United States):".bright_green());
+        let mut country_code = String::new();
+        io::stdin().read_line(&mut country_code).expect("Failed to read input");
+        let country_code = country_code.trim();
+
+        //calling the function to get weather information
+        match get_weather_info(city, country_code, &api_key) {
+            Ok(response) => {
+                display_weather_info(&response);
+            }
+            Err(err) => {
+                eprintln!("Error {}", err);
+            }
+        }; 
+
+        println!("{}", "Do you want to check another city? (yes/no)".bright_green());
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).expect("Failed to read input");
+        let input:String = input.trim().to_lowercase();
+
+        if input != "yes" {
+            println!("{}", "Thank you for using Weather Station!".bright_yellow());
+            break;
+        }
+    }
+
+
 }
